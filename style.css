@@ -90,5 +90,6 @@ dialog.project-dialog{width:min(1180px,96vw);height:92dvh;max-height:92dvh;backg
 @media(max-width:700px){.outside .house{top:47%;left:80%;width:13%}.outside .house span{padding-top:.25rem}}
 
 .entrance-veil{position:fixed;inset:0;background:#175669;opacity:0;z-index:100;pointer-events:none}
-.entering-house #outside .coastal-art{will-change:transform}
+.entrance-camera{position:fixed;inset:0;width:100vw;height:100vh;z-index:90;pointer-events:none;shape-rendering:geometricPrecision}
+.entering-house #outside .coastal-art{visibility:hidden}
 .entering-house #outside .hotspot,.entering-house .whisper{opacity:0;transition:opacity .2s;pointer-events:none}

@@ -1,23 +1,28 @@
 const dialog=document.querySelector('#detail'),content=document.querySelector('#content');let currentScene='outside';
 const sceneLabels={outside:'01 / BY THE SEA',room:'02 / MY LITTLE WORLD',seaview:'03 / SEA & MOMENTS',warmhome:'04 / HOME'};
 function showScene(id){if(!sceneLabels[id])return;cancelEntrance();document.querySelectorAll('main>.scene').forEach(s=>s.hidden=s.id!==id);currentScene=id;document.body.classList.toggle('inside',id!=='outside');document.body.classList.toggle('at-home',id==='warmhome');document.querySelector('#location').textContent=sceneLabels[id];document.querySelector('#'+id).setAttribute('tabindex','-1');document.querySelector('#'+id).focus({preventScroll:true});}
-let entering=false, entranceAnimations=[];
-function cancelEntrance(){entranceAnimations.forEach(a=>a.cancel());entranceAnimations=[];document.querySelector('.entrance-veil')?.remove();document.body.classList.remove('entering-house');entering=false;}
+let entering=false, entranceAnimations=[], entranceFrame=0, entranceCamera=null;
+function cancelEntrance(){cancelAnimationFrame(entranceFrame);entranceCamera?.remove();entranceCamera=null;entranceAnimations.forEach(a=>a.cancel());entranceAnimations=[];document.querySelector('.entrance-veil')?.remove();document.body.classList.remove('entering-house');entering=false;}
 async function enterHouse(){
  if(entering||currentScene!=='outside')return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){showScene('room');return;}
  entering=true;
  const art=document.querySelector('#outside .coastal-art'),r=art.getBoundingClientRect();
- const x=r.left+r.width*(1342/1536),y=r.top+r.height*(310/512);
- art.style.transformOrigin='87.3698% 60.5469%';
+ // Zoom the vector viewport, never a cached/composited image of the artwork.
+ const camera=art.cloneNode(true);camera.setAttribute('class','entrance-camera');
+ const ns='http://www.w3.org/2000/svg';
+ const extension=document.createElementNS(ns,'g');extension.innerHTML='<defs><linearGradient id="entry-bottom" x1="0" x2="0" y1="470" y2="512" gradientUnits="userSpaceOnUse"><stop stop-color="#175669" stop-opacity="0"/><stop offset="1" stop-color="#175669"/></linearGradient></defs><path d="M-10000 512H10000V10000H-10000Z" fill="#175669"/><path d="M0 470H1536V512H0Z" fill="url(#entry-bottom)"/>';camera.append(extension);
+ const unit=1536/r.width, initial=[-r.left*unit,-r.top*unit,innerWidth*unit,innerHeight*unit];
+ const zoom=8, w=initial[2]/zoom,h=initial[3]/zoom, target=[1342-w/2,310-h/2,w,h];
+ camera.setAttribute('viewBox',initial.join(' '));document.body.append(camera);entranceCamera=camera;
  const veil=document.createElement('div');veil.className='entrance-veil';veil.setAttribute('aria-hidden','true');document.body.append(veil);
  document.body.classList.add('entering-house');
- const camera=art.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${innerWidth/2-x}px,${innerHeight/2-y}px) scale(12)`}],{duration:1400,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});
- const fade=veil.animate([{opacity:0},{opacity:1}],{delay:950,duration:450,fill:'forwards'});
- entranceAnimations=[camera,fade];
- try{await Promise.all(entranceAnimations.map(a=>a.finished));}catch{return;}
- entranceAnimations=[];showScene('room');camera.cancel();fade.cancel();
- document.body.append(veil);
+ const start=performance.now();
+ const draw=now=>{const t=Math.min(1,(now-start)/1500),ease=t*t*(3-2*t);camera.setAttribute('viewBox',initial.map((v,i)=>v+(target[i]-v)*ease).join(' '));if(t<1&&entering)entranceFrame=requestAnimationFrame(draw);};
+ entranceFrame=requestAnimationFrame(draw);
+ const fade=veil.animate([{opacity:0},{opacity:1}],{delay:1100,duration:400,fill:'forwards'});entranceAnimations=[fade];
+ try{await fade.finished;}catch{return;}
+ entranceAnimations=[];showScene('room');fade.cancel();document.body.append(veil);
  const reveal=veil.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out'});
  try{await reveal.finished;}catch{}finally{veil.remove();}
 }
