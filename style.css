@@ -81,3 +81,10 @@ dialog.project-dialog{width:min(1180px,96vw);height:92dvh;max-height:92dvh;backg
 @keyframes coast-breeze{0%,100%{transform:rotate(-1deg)}40%{transform:rotate(3deg)}70%{transform:rotate(.5deg)}}
 @keyframes coast-leaves{from{transform:skewX(-1deg) rotate(-.6deg)}to{transform:skewX(2deg) rotate(1deg)}}
 @media(prefers-reduced-motion:reduce){.coastal-art *{animation:none!important}}
+
+/* A continuous atmosphere joins the three coastal depths. */
+.outside{background:linear-gradient(#8bb4c4 0 50%,#175669 80% 100%)}
+.outside .coastal-art{mask-image:linear-gradient(to bottom,#000 92%,transparent 100%)}
+.outside .house{top:49%;height:17%;left:81%;width:10%;min-height:44px}
+.outside .house span{top:100%;padding-top:1rem;text-shadow:none}
+@media(max-width:700px){.outside .house{top:47%;left:80%;width:13%}.outside .house span{padding-top:.25rem}}
