@@ -73,13 +73,13 @@ dialog.project-dialog{width:min(1180px,96vw);height:92dvh;max-height:92dvh;backg
 .coastal-waves-back{animation:coast-swell-back 13s ease-in-out infinite alternate}
 .coastal-waves-front{animation:coast-swell-front 9s ease-in-out infinite alternate}
 .coastal-ripples{animation:coast-drift 24s linear infinite}
-.coastal-tree{transform-origin:1380px 407px;animation:coast-breeze 6.8s ease-in-out infinite}
-.coastal-crown{transform-origin:1383px 340px;animation:coast-leaves 3.4s ease-in-out infinite alternate}
-@keyframes coast-swell-back{from{transform:translate(-80px,-3px)}to{transform:translate(100px,5px)}}
-@keyframes coast-swell-front{from{transform:translate(70px,5px)}to{transform:translate(-110px,-4px)}}
+.coastal-tree{transform-origin:1380px 407px;animation:none}
+.coastal-crown{transform-origin:1383px 340px;animation:coast-leaves 4.4s ease-in-out infinite alternate}
+@keyframes coast-swell-back{from{transform:translate(-100px,-6px)}to{transform:translate(120px,8px)}}
+@keyframes coast-swell-front{from{transform:translate(100px,9px)}to{transform:translate(-130px,-8px)}}
 @keyframes coast-drift{to{transform:translateX(440px)}}
 @keyframes coast-breeze{0%,100%{transform:rotate(-1deg)}40%{transform:rotate(3deg)}70%{transform:rotate(.5deg)}}
-@keyframes coast-leaves{from{transform:skewX(-1deg) rotate(-.6deg)}to{transform:skewX(2deg) rotate(1deg)}}
+@keyframes coast-leaves{from{transform:skewX(-2deg) rotate(-1.2deg)}to{transform:skewX(3deg) rotate(2deg)}}
 @media(prefers-reduced-motion:reduce){.coastal-art *{animation:none!important}}
 
 /* A continuous atmosphere joins the three coastal depths. */
