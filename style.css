@@ -88,3 +88,7 @@ dialog.project-dialog{width:min(1180px,96vw);height:92dvh;max-height:92dvh;backg
 .outside .house{top:49%;height:17%;left:81%;width:10%;min-height:44px}
 .outside .house span{top:100%;padding-top:1rem;text-shadow:none}
 @media(max-width:700px){.outside .house{top:47%;left:80%;width:13%}.outside .house span{padding-top:.25rem}}
+
+.entrance-veil{position:fixed;inset:0;background:#175669;opacity:0;z-index:100;pointer-events:none}
+.entering-house #outside .coastal-art{will-change:transform}
+.entering-house #outside .hotspot,.entering-house .whisper{opacity:0;transition:opacity .2s;pointer-events:none}

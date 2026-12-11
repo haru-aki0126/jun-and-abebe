@@ -1,7 +1,27 @@
 const dialog=document.querySelector('#detail'),content=document.querySelector('#content');let currentScene='outside';
 const sceneLabels={outside:'01 / BY THE SEA',room:'02 / MY LITTLE WORLD',seaview:'03 / SEA & MOMENTS',warmhome:'04 / HOME'};
-function showScene(id){if(!sceneLabels[id])return;document.querySelectorAll('main>.scene').forEach(s=>s.hidden=s.id!==id);currentScene=id;document.body.classList.toggle('inside',id!=='outside');document.body.classList.toggle('at-home',id==='warmhome');document.querySelector('#location').textContent=sceneLabels[id];document.querySelector('#'+id).setAttribute('tabindex','-1');document.querySelector('#'+id).focus({preventScroll:true});}
-document.querySelector('#enter').onclick=()=>showScene('room');document.querySelector('#outside-link').onclick=()=>showScene('outside');document.querySelector('#home').onclick=()=>showScene('outside');
+function showScene(id){if(!sceneLabels[id])return;cancelEntrance();document.querySelectorAll('main>.scene').forEach(s=>s.hidden=s.id!==id);currentScene=id;document.body.classList.toggle('inside',id!=='outside');document.body.classList.toggle('at-home',id==='warmhome');document.querySelector('#location').textContent=sceneLabels[id];document.querySelector('#'+id).setAttribute('tabindex','-1');document.querySelector('#'+id).focus({preventScroll:true});}
+let entering=false, entranceAnimations=[];
+function cancelEntrance(){entranceAnimations.forEach(a=>a.cancel());entranceAnimations=[];document.querySelector('.entrance-veil')?.remove();document.body.classList.remove('entering-house');entering=false;}
+async function enterHouse(){
+ if(entering||currentScene!=='outside')return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){showScene('room');return;}
+ entering=true;
+ const art=document.querySelector('#outside .coastal-art'),r=art.getBoundingClientRect();
+ const x=r.left+r.width*(1342/1536),y=r.top+r.height*(310/512);
+ art.style.transformOrigin='87.3698% 60.5469%';
+ const veil=document.createElement('div');veil.className='entrance-veil';veil.setAttribute('aria-hidden','true');document.body.append(veil);
+ document.body.classList.add('entering-house');
+ const camera=art.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${innerWidth/2-x}px,${innerHeight/2-y}px) scale(12)`}],{duration:1400,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});
+ const fade=veil.animate([{opacity:0},{opacity:1}],{delay:950,duration:450,fill:'forwards'});
+ entranceAnimations=[camera,fade];
+ try{await Promise.all(entranceAnimations.map(a=>a.finished));}catch{return;}
+ entranceAnimations=[];showScene('room');camera.cancel();fade.cancel();
+ document.body.append(veil);
+ const reveal=veil.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out'});
+ try{await reveal.finished;}catch{}finally{veil.remove();}
+}
+document.querySelector('#enter').onclick=enterHouse;document.querySelector('#outside-link').onclick=()=>showScene('outside');document.querySelector('#home').onclick=()=>showScene('outside');
 function openPanel(id){const template=document.getElementById(id);if(!(template instanceof HTMLTemplateElement))return;dialog.classList.toggle('project-dialog',id==='portfolio');content.replaceChildren(template.content.cloneNode(true));document.querySelector('#category').textContent='君 / '+id.toUpperCase();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;if(id==='music')syncMusic();}
 document.addEventListener('click',e=>{const scene=e.target.closest('[data-scene]');if(scene)showScene(scene.dataset.scene);const button=e.target.closest('[data-open]');if(button)openPanel(button.dataset.open);if(e.target.closest('#zoom-art'))content.querySelector('.work-detail').classList.toggle('zoomed');});
 document.querySelector('#close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>content.replaceChildren());dialog.addEventListener('click',e=>{const r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();});
