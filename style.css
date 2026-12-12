@@ -93,3 +93,38 @@ dialog.project-dialog{width:min(1180px,96vw);height:92dvh;max-height:92dvh;backg
 .entrance-camera{position:fixed;inset:0;width:100vw;height:100vh;z-index:90;pointer-events:none;shape-rendering:geometricPrecision}
 .entering-house #outside .coastal-art{visibility:hidden}
 .entering-house #outside .hotspot,.entering-house .whisper{opacity:0;transition:opacity .2s;pointer-events:none}
+
+/* Two views of one quiet house: cool window light, warm doorway light. */
+.coastal-crown{transform-origin:1385px 337px;animation:coast-leaves 5.5s ease-in-out infinite alternate}
+@keyframes coast-leaves{from{transform:rotate(-.7deg) skewX(-.5deg)}to{transform:rotate(1.1deg) skewX(.8deg)}}
+.sea-entry{position:absolute;left:9%;top:39%;width:clamp(90px,11vw,175px);padding:0;text-align:center;color:var(--cream)}
+.window-view{display:block;position:relative;width:100%;height:100%;min-height:95px;aspect-ratio:4/5;overflow:hidden;border:7px solid #d1c7b0;background:linear-gradient(#b2c9cb,#e0e0c9 46%,#7ea6ad 53%,#286878);perspective:700px;box-sizing:border-box}
+.window-water{position:absolute;inset:53% -30% 0;background:repeating-linear-gradient(177deg,transparent 0 18px,#d0e1d34d 19px,transparent 21px 38px);animation:quiet-sea 9s ease-in-out infinite alternate}
+.window-shutter{position:absolute;top:0;bottom:0;width:50%;background:#aab9b1aa;border:3px solid #ded4bd;transition:transform 1s ease;backface-visibility:hidden}
+.window-shutter.left{left:0;transform-origin:left center;transform:rotateY(-18deg)}.window-shutter.right{right:0;transform-origin:right center;transform:rotateY(18deg)}
+.sea-entry:hover .left,.room-window:hover .left{transform:rotateY(-40deg)}.sea-entry:hover .right,.room-window:hover .right{transform:rotateY(40deg)}
+.window-sill{position:absolute;bottom:0;left:0;right:0;height:7px;background:#e0d5bb}
+.sea-entry>span{display:block;margin-top:12px;font-size:16px;line-height:1.4}.sea-entry small{display:block;font:12px/1.7 Arial,sans-serif;letter-spacing:.04em;opacity:.8}
+.room-furniture{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.room-floor{position:absolute;inset:60% 0 0;background:linear-gradient(#57757500,#6d8581 46%,#175669 100%);opacity:.5;pointer-events:none}
+.room .room-window{top:8%;height:65%;left:4%;width:23%;border-radius:0}
+.room-window .window-view{min-height:0;aspect-ratio:auto;border-width:clamp(3px,.6vw,9px)}
+.room .sheep{height:51%}.room .sheep span{top:100%}
+.room .landscape{transition:transform 850ms cubic-bezier(.25,.1,.25,1),opacity .6s;transform-origin:50% 50%}
+.room[data-focus="about"] .landscape{transform:translate(5%,-50%) scale(1.06)}
+.room[data-focus="studio"] .landscape{transform:translate(-5%,-50%) scale(1.08)}
+.room-zones{position:absolute;left:5vw;top:19%;display:flex;gap:1.6rem}.room-zones button{font-size:14px;opacity:.75;padding:4px 0;border-bottom:1px solid transparent}.room-zones button[aria-pressed="true"]{opacity:1;border-color:#c9d3c4}
+.room-note{position:absolute;left:9%;top:26%;width:min(320px,33vw);padding:20px 25px;background:#235d69f2;z-index:2;animation:room-note-in .65s ease both}
+.room-note h1{font-size:38px;margin:8px 0}.room-note p{font-size:16px;line-height:1.6;margin:8px 0}.room-note .eyebrow{font-size:12px}.room-note div{display:flex;gap:20px;flex-wrap:wrap;margin-top:18px}.room-note button{font-size:14px;text-decoration:underline;text-underline-offset:5px;padding:0}.room-note .note-close{margin-top:24px;opacity:.7;font-size:12px}
+@keyframes room-note-in{from{opacity:0;transform:translateX(-15px)}to{opacity:1;transform:none}}
+dialog.spatial-panel[open]{animation:spatial-panel-in .65s ease both}@keyframes spatial-panel-in{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+.window-passage{position:fixed;z-index:95;pointer-events:none;box-sizing:border-box;border:0;background:linear-gradient(#b2c9cb,#d8ddce 35%,#7ea6ad 48%,#175669);overflow:hidden}
+.window-passage .window-view{width:100%;height:100%;aspect-ratio:auto;min-height:0;border-width:10px;background:transparent}
+.window-passage .window-shutter{transition:none}
+.threshold-light{position:fixed;inset:0;z-index:94;pointer-events:none;opacity:0;background:linear-gradient(180deg,#e9d5ac00 15%,#e9d5ac66 66%,#94a296);clip-path:polygon(46% 43%,54% 43%,100% 100%,0 100%)}
+.entrance-camera .house-door-leaf{transform-box:fill-box;transform-origin:left center;animation:door-opens .9s .4s ease forwards}@keyframes door-opens{to{transform:scaleX(.12)}}
+.entering-house .sea-entry{opacity:0;transition:opacity .2s}
+@media(max-width:700px){.sea-entry{left:9%;top:34%;width:76px}.sea-entry .window-view{min-height:82px;border-width:5px}.sea-entry>span{font-size:14px}.sea-entry small{font-size:11px}.room-zones{left:6%;top:18%;gap:20px}.room-zones button{font-size:12px}.room-note{left:7%;top:27%;width:75%;padding:16px 20px}.room-note h1{font-size:30px}.room-note p{font-size:14px}.room .extra-works{bottom:21%}.room .room-window{height:65%}.room[data-focus="about"] .landscape{transform:translate(3%,-50%) scale(1.04)}.room[data-focus="studio"] .landscape{transform:translate(-3%,-50%) scale(1.06)}}
+@media(prefers-reduced-motion:reduce){.room .landscape,.window-shutter{transition:none}.window-passage,.threshold-light{display:none}}
+
+.room-note{background:#235d69}.sea-entry>span{position:relative;left:50%;transform:translateX(-50%);width:135px}.sea-entry small{white-space:nowrap}

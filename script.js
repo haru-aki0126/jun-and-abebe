@@ -1,8 +1,8 @@
 const dialog=document.querySelector('#detail'),content=document.querySelector('#content');let currentScene='outside';
 const sceneLabels={outside:'01 / BY THE SEA',room:'02 / MY LITTLE WORLD',seaview:'03 / SEA & MOMENTS',warmhome:'04 / HOME'};
 function showScene(id){if(!sceneLabels[id])return;cancelEntrance();document.querySelectorAll('main>.scene').forEach(s=>s.hidden=s.id!==id);currentScene=id;document.body.classList.toggle('inside',id!=='outside');document.body.classList.toggle('at-home',id==='warmhome');document.querySelector('#location').textContent=sceneLabels[id];document.querySelector('#'+id).setAttribute('tabindex','-1');document.querySelector('#'+id).focus({preventScroll:true});}
-let entering=false, entranceAnimations=[], entranceFrame=0, entranceCamera=null;
-function cancelEntrance(){cancelAnimationFrame(entranceFrame);entranceCamera?.remove();entranceCamera=null;entranceAnimations.forEach(a=>a.cancel());entranceAnimations=[];document.querySelector('.entrance-veil')?.remove();document.body.classList.remove('entering-house');entering=false;}
+let entering=false, entranceAnimations=[], entranceFrame=0, entranceCamera=null, panelTimer=0;
+function cancelEntrance(){clearTimeout(panelTimer);document.querySelectorAll('.window-passage,.threshold-light').forEach(e=>e.remove());cancelAnimationFrame(entranceFrame);entranceCamera?.remove();entranceCamera=null;entranceAnimations.forEach(a=>a.cancel());entranceAnimations=[];document.querySelector('.entrance-veil')?.remove();document.body.classList.remove('entering-house');entering=false;}
 async function enterHouse(){
  if(entering||currentScene!=='outside')return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){showScene('room');return;}
@@ -15,20 +15,49 @@ async function enterHouse(){
  const unit=1536/r.width, initial=[-r.left*unit,-r.top*unit,innerWidth*unit,innerHeight*unit];
  const zoom=8, w=initial[2]/zoom,h=initial[3]/zoom, target=[1342-w/2,310-h/2,w,h];
  camera.setAttribute('viewBox',initial.join(' '));document.body.append(camera);entranceCamera=camera;
- const veil=document.createElement('div');veil.className='entrance-veil';veil.setAttribute('aria-hidden','true');document.body.append(veil);
+ const veil=document.createElement('div');veil.className='entrance-veil';veil.style.background='#b8bda9';veil.setAttribute('aria-hidden','true');document.body.append(veil);
  document.body.classList.add('entering-house');
+ const floor=document.createElement('div');floor.className='threshold-light';document.body.append(floor);
+ const floorMotion=floor.animate([{opacity:0,clipPath:'polygon(49% 65%,51% 65%,56% 100%,44% 100%)'},{opacity:.9,clipPath:'polygon(39% 18%,61% 18%,100% 100%,0 100%)'}],{delay:650,duration:850,easing:'ease-in-out',fill:'forwards'});
  const start=performance.now();
  const draw=now=>{const t=Math.min(1,(now-start)/1500),ease=t*t*(3-2*t);camera.setAttribute('viewBox',initial.map((v,i)=>v+(target[i]-v)*ease).join(' '));if(t<1&&entering)entranceFrame=requestAnimationFrame(draw);};
  entranceFrame=requestAnimationFrame(draw);
- const fade=veil.animate([{opacity:0},{opacity:1}],{delay:1100,duration:400,fill:'forwards'});entranceAnimations=[fade];
+ const fade=veil.animate([{opacity:0},{opacity:1}],{delay:1100,duration:400,fill:'forwards'});entranceAnimations=[fade,floorMotion];
  try{await fade.finished;}catch{return;}
- entranceAnimations=[];showScene('room');fade.cancel();document.body.append(veil);
+ entranceAnimations=[];showScene('room');floorMotion.cancel();fade.cancel();document.body.append(veil);
  const reveal=veil.animate([{opacity:1},{opacity:0}],{duration:420,easing:'ease-out'});
  try{await reveal.finished;}catch{}finally{veil.remove();}
 }
 document.querySelector('#enter').onclick=enterHouse;document.querySelector('#outside-link').onclick=()=>showScene('outside');document.querySelector('#home').onclick=()=>showScene('outside');
-function openPanel(id){const template=document.getElementById(id);if(!(template instanceof HTMLTemplateElement))return;dialog.classList.toggle('project-dialog',id==='portfolio');content.replaceChildren(template.content.cloneNode(true));document.querySelector('#category').textContent='君 / '+id.toUpperCase();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;if(id==='music')syncMusic();}
-document.addEventListener('click',e=>{const scene=e.target.closest('[data-scene]');if(scene)showScene(scene.dataset.scene);const button=e.target.closest('[data-open]');if(button)openPanel(button.dataset.open);if(e.target.closest('#zoom-art'))content.querySelector('.work-detail').classList.toggle('zoomed');});
+function openPanel(id){if(entering)cancelEntrance();dialog.classList.toggle('spatial-panel',currentScene==='room');const template=document.getElementById(id);if(!(template instanceof HTMLTemplateElement))return;dialog.classList.toggle('project-dialog',id==='portfolio');content.replaceChildren(template.content.cloneNode(true));document.querySelector('#category').textContent='君 / '+id.toUpperCase();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;if(id==='music')syncMusic();}
+function focusRoom(zone){
+ clearTimeout(panelTimer);
+ const room=document.querySelector('#room'),fromNote=room.querySelector('.room-note').contains(document.activeElement);room.dataset.focus=zone;
+ room.querySelector('.room-note').hidden=zone!=='about';
+ room.querySelectorAll('[data-room-zone]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.roomZone===zone)));if(fromNote&&zone!=='about')room.querySelector('.room-zones [data-room-zone="'+zone+'"]')?.focus({preventScroll:true});
+}
+async function throughWindow(button){
+ if(entering)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){showScene('seaview');return;}
+ entering=true;
+ const view=button.querySelector('.window-view'),r=view.getBoundingClientRect();
+ const passage=document.createElement('div');passage.className='window-passage';passage.setAttribute('aria-hidden','true');passage.append(view.cloneNode(true));document.body.append(passage);
+ const motion=passage.animate([{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px'},{left:'-24px',top:'-24px',width:(innerWidth+48)+'px',height:(innerHeight+48)+'px'}],{duration:1250,easing:'cubic-bezier(.45,0,.2,1)',fill:'forwards'});
+ const leaves=[...passage.querySelectorAll('.window-shutter')].map((leaf,i)=>leaf.animate([{transform:`rotateY(${i?18:-18}deg)`},{transform:`rotateY(${i?105:-105}deg)`}],{duration:1000,fill:'forwards',easing:'ease-in-out'}));
+ entranceAnimations=[motion,...leaves];
+ try{await motion.finished;}catch{return;}
+ entranceAnimations=[];showScene('seaview');document.body.append(passage);
+ const fade=passage.animate([{opacity:1},{opacity:0}],{duration:550,easing:'ease-out'});
+ try{await fade.finished;}catch{}finally{passage.remove();motion.cancel();leaves.forEach(a=>a.cancel());}
+}
+document.addEventListener('click',e=>{
+ const windowEntry=e.target.closest('[data-sea-entry]');if(windowEntry){throughWindow(windowEntry);return;}
+ const zone=e.target.closest('[data-room-zone]');if(zone){focusRoom(zone.dataset.roomZone);return;}
+ const scene=e.target.closest('[data-scene]');if(scene)showScene(scene.dataset.scene);
+ const button=e.target.closest('[data-open]');
+ if(button){const id=button.dataset.open;if(currentScene==='room'&&['portfolio','painting'].includes(id)){focusRoom('studio');panelTimer=setTimeout(()=>{if(currentScene==='room')openPanel(id);},matchMedia('(prefers-reduced-motion: reduce)').matches?0:600);}else openPanel(id);}
+ if(e.target.closest('#zoom-art'))content.querySelector('.work-detail').classList.toggle('zoomed');
+});
 document.querySelector('#close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>content.replaceChildren());dialog.addEventListener('click',e=>{const r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();});
 const sea=document.querySelector('#seaview');let dragStart=null;
 sea.addEventListener('pointerdown',e=>{if(e.target.closest('button,a,.photo-strip'))return;dragStart={x:e.clientX,y:e.clientY};sea.setPointerCapture(e.pointerId);sea.classList.add('dragging');});
