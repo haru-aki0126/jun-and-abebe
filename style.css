@@ -139,3 +139,13 @@ dialog.spatial-panel[open]{animation:spatial-panel-in .65s ease both}@keyframes 
 @media(prefers-reduced-motion:reduce){.sea-photo::before{animation:none}}
 
 body:has(#seaview:not([hidden])) footer{color:#244e59}
+
+/* Lift the sheep illustration out of the original room panorama. */
+#room .art{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 81%,35% 81%,53% 81%,53% 28%,35% 28%,35% 81%,0 81%)}
+.lamb-layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform-origin:44% 79%;animation:lamb-hop 1.05s .26s both}
+@keyframes lamb-hop{0%{opacity:0;transform:translateY(5%) scale(.78)}35%{opacity:1;transform:translateY(-10%) scale(1.04)}60%{transform:scale(1.03,.96)}78%{transform:translateY(-3%)}100%{transform:none}}
+#room .work-frame{left:73%;top:26%;width:6%;height:24%;min-height:0;background:#ebccaa;padding:.36%;border:2px solid #a64c40;border-radius:0}
+.work-frame img{display:block;width:100%;height:100%;object-fit:cover}
+#room .painting span,#room .work-frame span{top:105%;padding:0;font-size:clamp(12px,1.1vw,16px);min-width:0;white-space:nowrap}
+#room .painting{min-height:0}
+@media(max-width:760px){#room .painting span,#room .work-frame span{top:310%}#room .painting span{left:5%}#room .work-frame span{left:110%}#room .sheep span{top:113%}#room .work-frame{border-width:1px}}
