@@ -128,3 +128,14 @@ dialog.spatial-panel[open]{animation:spatial-panel-in .65s ease both}@keyframes 
 @media(prefers-reduced-motion:reduce){.room .landscape,.window-shutter{transition:none}.window-passage,.threshold-light{display:none}}
 
 .room-note{background:#235d69}.sea-entry>span{position:relative;left:50%;transform:translateX(-50%);width:135px}.sea-entry small{white-space:nowrap}
+
+/* Sea & moments lives beyond the living-room window. */
+.sea-view{background:#175669}
+.sea-photo{background:linear-gradient(to bottom,#97bac4 0%,#b9cccb 24%,#80aab3 30%,#397e90 42%,#175669 68%,#739c9e 76%,#d2c6a9 88%,#ded1b4 100%)}
+.sea-photo::before{content:'';position:absolute;left:-15%;right:-15%;top:69%;height:13%;border-top:2px solid #e0e9d7aa;border-radius:50% 45% 0 0;background:linear-gradient(#b6d1c966,transparent);animation:shore-wash 9s ease-in-out infinite alternate}
+.sea-photo::after{inset:34% -8% 22%;background:repeating-linear-gradient(177deg,transparent 0 33px,#b9d6d366 35px,transparent 38px 69px);animation:quiet-sea 9s ease-in-out infinite alternate}
+.sea-view .scene-controls,.sea-view .drag-hint{color:#244e59}
+@keyframes shore-wash{from{transform:translate(-2%,8px) scaleY(.85);opacity:.55}to{transform:translate(2%,-10px) scaleY(1.1);opacity:.9}}
+@media(prefers-reduced-motion:reduce){.sea-photo::before{animation:none}}
+
+body:has(#seaview:not([hidden])) footer{color:#244e59}
