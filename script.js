@@ -1,6 +1,6 @@
 const dialog=document.querySelector('#detail'),content=document.querySelector('#content');let currentScene='outside';
 const sceneLabels={outside:'01 / BY THE SEA',room:'02 / MY LITTLE WORLD',seaview:'03 / SEA & MOMENTS',warmhome:'04 / HOME'};
-function showScene(id){if(!sceneLabels[id])return;cancelEntrance();document.querySelectorAll('main>.scene').forEach(s=>s.hidden=s.id!==id);currentScene=id;document.body.classList.toggle('inside',id!=='outside');document.body.classList.toggle('at-home',id==='warmhome');document.querySelector('#location').textContent=sceneLabels[id];document.querySelector('#'+id).setAttribute('tabindex','-1');document.querySelector('#'+id).focus({preventScroll:true});}
+function showScene(id){if(!sceneLabels[id])return;cancelEntrance();delete document.querySelector('#room').dataset.focus;document.querySelectorAll('main>.scene').forEach(s=>s.hidden=s.id!==id);currentScene=id;document.body.classList.toggle('inside',id!=='outside');document.body.classList.toggle('at-home',id==='warmhome');document.querySelector('#location').textContent=sceneLabels[id];document.querySelector('#'+id).setAttribute('tabindex','-1');document.querySelector('#'+id).focus({preventScroll:true});}
 let entering=false, entranceAnimations=[], entranceFrame=0, entranceCamera=null, panelTimer=0;
 function cancelEntrance(){clearTimeout(panelTimer);document.querySelectorAll('.window-passage,.threshold-light').forEach(e=>e.remove());cancelAnimationFrame(entranceFrame);entranceCamera?.remove();entranceCamera=null;entranceAnimations.forEach(a=>a.cancel());entranceAnimations=[];document.querySelector('.entrance-veil')?.remove();document.body.classList.remove('entering-house');entering=false;}
 async function enterHouse(){
@@ -30,12 +30,6 @@ async function enterHouse(){
 }
 document.querySelector('#enter').onclick=enterHouse;document.querySelector('#outside-link').onclick=()=>showScene('outside');document.querySelector('#home').onclick=()=>showScene('outside');
 function openPanel(id){if(entering)cancelEntrance();dialog.classList.toggle('spatial-panel',currentScene==='room');const template=document.getElementById(id);if(!(template instanceof HTMLTemplateElement))return;dialog.classList.toggle('project-dialog',id==='portfolio');content.replaceChildren(template.content.cloneNode(true));document.querySelector('#category').textContent='君 / '+id.toUpperCase();if(!dialog.open)dialog.showModal();dialog.scrollTop=0;if(id==='music')syncMusic();}
-function focusRoom(zone){
- clearTimeout(panelTimer);
- const room=document.querySelector('#room'),fromNote=room.querySelector('.room-note').contains(document.activeElement);room.dataset.focus=zone;
- room.querySelector('.room-note').hidden=zone!=='about';
- room.querySelectorAll('[data-room-zone]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.roomZone===zone)));if(fromNote&&zone!=='about')room.querySelector('.room-zones [data-room-zone="'+zone+'"]')?.focus({preventScroll:true});
-}
 async function throughWindow(button){
  if(entering)return;
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){showScene('seaview');return;}
@@ -52,10 +46,9 @@ async function throughWindow(button){
 }
 document.addEventListener('click',e=>{
  const windowEntry=e.target.closest('[data-sea-entry]');if(windowEntry){throughWindow(windowEntry);return;}
- const zone=e.target.closest('[data-room-zone]');if(zone){focusRoom(zone.dataset.roomZone);return;}
  const scene=e.target.closest('[data-scene]');if(scene)showScene(scene.dataset.scene);
  const button=e.target.closest('[data-open]');
- if(button){const id=button.dataset.open;if(currentScene==='room'&&['portfolio','painting'].includes(id)){focusRoom('studio');panelTimer=setTimeout(()=>{if(currentScene==='room')openPanel(id);},matchMedia('(prefers-reduced-motion: reduce)').matches?0:600);}else openPanel(id);}
+ if(button){const id=button.dataset.open;if(currentScene==='room'&&['portfolio','painting'].includes(id)){document.querySelector('#room').dataset.focus='studio';clearTimeout(panelTimer);panelTimer=setTimeout(()=>{if(currentScene==='room')openPanel(id);},matchMedia('(prefers-reduced-motion: reduce)').matches?0:600);}else openPanel(id);}
  if(e.target.closest('#zoom-art'))content.querySelector('.work-detail').classList.toggle('zoomed');
 });
 document.querySelector('#close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>content.replaceChildren());dialog.addEventListener('click',e=>{const r=dialog.getBoundingClientRect();if(e.target===dialog&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))dialog.close();});

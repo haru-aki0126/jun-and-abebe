@@ -149,3 +149,8 @@ body:has(#seaview:not([hidden])) footer{color:#244e59}
 #room .painting span,#room .work-frame span{top:105%;padding:0;font-size:clamp(12px,1.1vw,16px);min-width:0;white-space:nowrap}
 #room .painting{min-height:0}
 @media(max-width:760px){#room .painting span,#room .work-frame span{top:310%}#room .painting span{left:5%}#room .work-frame span{left:110%}#room .sheep span{top:113%}#room .work-frame{border-width:1px}}
+
+/* The frame above the sofa and the objects on the shelf are the two work areas. */
+#room .work-frame{left:77.8%;top:36%;width:17.6%;height:27%;background:transparent;border:0;padding:0}
+#room .work-frame span{left:50%;top:104%}
+#room .painting span{left:50%;top:102%}
