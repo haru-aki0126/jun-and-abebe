@@ -84,6 +84,7 @@ function turnTourPage(step){
  const pages=Array.from(tour.querySelectorAll('.tour-slide'));
  const current=pages.findIndex(page=>!page.hidden);
  const next=Math.max(0,Math.min(pages.length-1,current+step));
+ tour.classList.toggle('rewind',step<0);
  pages.forEach((page,i)=>page.hidden=i!==next);
  tour.querySelector('output').textContent=(next+1)+' / '+pages.length;
  tour.querySelector('[data-tour-step="-1"]').disabled=next===0;
