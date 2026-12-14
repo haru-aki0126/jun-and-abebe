@@ -77,3 +77,24 @@ function syncMusic(){const toggle=document.querySelector('#music-toggle');if(!to
 for(const event of ['timeupdate','loadedmetadata','play','pause','ended','volumechange'])backgroundMusic.addEventListener(event,syncMusic);
 document.addEventListener('click',async e=>{if(!e.target.closest('#music-toggle'))return;if(backgroundMusic.paused){try{await backgroundMusic.play();}catch{const toggle=document.querySelector('#music-toggle');if(toggle)toggle.textContent='Try again';}}else backgroundMusic.pause();});
 document.addEventListener('input',e=>{if(e.target.id==='music-seek'&&Number.isFinite(backgroundMusic.duration))backgroundMusic.currentTime=Number(e.target.value)/100*backgroundMusic.duration;if(e.target.id==='music-volume')backgroundMusic.volume=Number(e.target.value);});
+
+function turnTourPage(step){
+ const tour=content.querySelector('.class-tour');
+ if(!tour)return;
+ const pages=Array.from(tour.querySelectorAll('.tour-slide'));
+ const current=pages.findIndex(page=>!page.hidden);
+ const next=Math.max(0,Math.min(pages.length-1,current+step));
+ pages.forEach((page,i)=>page.hidden=i!==next);
+ tour.querySelector('output').textContent=(next+1)+' / '+pages.length;
+ tour.querySelector('[data-tour-step="-1"]').disabled=next===0;
+ tour.querySelector('[data-tour-step="1"]').disabled=next===pages.length-1;
+}
+content.addEventListener('click',event=>{
+ const button=event.target.closest('[data-tour-step]');
+ if(button)turnTourPage(Number(button.dataset.tourStep));
+});
+dialog.addEventListener('keydown',event=>{
+ if(!content.querySelector('.class-tour')||!['ArrowLeft','ArrowRight'].includes(event.key))return;
+ event.preventDefault();
+ turnTourPage(event.key==='ArrowRight'?1:-1);
+});
